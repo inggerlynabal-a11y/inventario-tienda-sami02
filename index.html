@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Inventario Diario - Tienda</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #2563eb;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .date-display {
+            color: #6b7280;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Sistema de Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            background: white;
+            padding: 5px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f3f4f6;
+            color: #6b7280;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .card.total {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .card.products {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .card-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .card-value {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .products-container {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .product-item {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            padding: 15px;
+            border-bottom: 1px solid #f3f4f6;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .product-item:last-child {
+            border-bottom: none;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .product-info h3 {
+            font-size: 14px;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .product-info .cost {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .product-info .previous-stock {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 2px;
+        }
+
+        .product-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .input-add-stock {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .input-add-stock:focus {
+            border-color: #d97706;
+        }
+
+        .btn-add-stock {
+            grid-column: 1 / -1;
+            padding: 8px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .btn-add-stock:active {
+            transform: scale(0.98);
+        }
+
+        .sold-qty {
+            font-size: 12px;
+            color: #ef4444;
+            font-weight: 600;
+            margin-top: 4px;
+            text-align: center;
+            padding: 5px;
+            background: #fee2e2;
+            border-radius: 5px;
+        }
+
+        .actions {
+            position: sticky;
+            bottom: 10px;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Tab de Configuración de Fecha */
+        .config-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .btn-set-date {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .current-date-info {
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .current-date-info strong {
+            color: #1e40af;
+            font-size: 16px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .modal-text {
+            color: #6b7280;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .stats-grid {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: left;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            color: #10b981;
+            font-size: 18px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .product-actions {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Inventario Diario</h1>
+            <div class="date-display" id="currentDate"></div>
+        </div>
+
+        <!-- Sistema de Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('inventario')">📋 Inventario</button>
+            <button class="tab" onclick="switchTab('configuracion')">⚙️ Configuración</button>
+        </div>
+
+        <!-- Tab Inventario -->
+        <div id="tab-inventario" class="tab-content active">
+            <div class="summary-cards">
+                <div class="card products">
+                    <div class="card-label">Total Productos</div>
+                    <div class="card-value" id="totalProducts">0</div>
+                </div>
+                <div class="card total">
+                    <div class="card-label">Venta Total del Día</div>
+                    <div class="card-value" id="totalSales">S/ 0.00</div>
+                </div>
+            </div>
+
+            <div class="products-container">
+                <div class="section-title">📊 Registro de Inventario</div>
+                <div id="productsList"></div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary" onclick="saveInventory()">💾 Guardar</button>
+                <button class="btn btn-success" onclick="exportToEmail()">📧 Exportar</button>
+            </div>
+        </div>
+
+        <!-- Tab Configuración -->
+        <div id="tab-configuracion" class="tab-content">
+            <div class="config-section">
+                <div class="section-title">📅 Configuración de Fecha</div>
+                
+                <div class="current-date-info">
+                    <div>Fecha Actual del Sistema:</div>
+                    <strong id="displayCurrentDate">-</strong>
+                </div>
+
+                <div class="form-group">
+                    <label for="customDate">Seleccionar Fecha Personalizada:</label>
+                    <input type="date" id="customDate">
+                </div>
+
+                <button class="btn-set-date" onclick="setCustomDate()">🔄 Cambiar Fecha</button>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #fef3c7; border-radius: 8px; font-size: 13px; color: #92400e;">
+                    <strong>💡 Nota:</strong> Cambiar la fecha te permite probar el inventario en diferentes días. Los datos se guardan por fecha.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmación -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <div class="modal-title" id="modalTitle">Guardado</div>
+            <div class="modal-text" id="modalText"></div>
+            <div class="stats-grid" id="modalStats"></div>
+            <button class="btn btn-primary" onclick="closeModal()" style="width: 100%;">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Lista de productos con costos
+        const productsData = [
+            { id: 1, name: "Suave y noble", cost: 2 },
+            { id: 2, name: "Winter frasco", cost: 15 },
+            { id: 3, name: "Eco tarro", cost: 15 },
+            { id: 4, name: "Kr Concordia y Guaraná", cost: 1 },
+            { id: 5, name: "Inka cola", cost: 3 },
+            { id: 6, name: "Coca cola", cost: 3 },
+            { id: 7, name: "Sporade", cost: 2.5 },
+            { id: 8, name: "Power", cost: 2.5 },
+            { id: 9, name: "San Luis", cost: 2 },
+            { id: 10, name: "Rocas", cost: 1 },
+            { id: 11, name: "Pepsi grande", cost: 2 },
+            { id: 12, name: "Pepsi chica", cost: 1.5 },
+            { id: 13, name: "Gloria roja/amarilla grande", cost: 4.2 },
+            { id: 14, name: "Gloria azul grande", cost: 4 },
+            { id: 15, name: "Pura vida grande", cost: 3.2 },
+            { id: 16, name: "Bonle grande", cost: 3 },
+            { id: 17, name: "Ideal grande", cost: 3.5 },
+            { id: 18, name: "Gloria chica", cost: 2.5 },
+            { id: 19, name: "Bonle chica", cost: 1.5 },
+            { id: 20, name: "Pura vida chica", cost: 1.5 },
+            { id: 21, name: "Gloria mermelada barril", cost: 15 },
+            { id: 22, name: "Mermelada gloria vaso", cost: 6 },
+            { id: 23, name: "Mermelada fani pote", cost: 6 },
+            { id: 24, name: "Deli fresa", cost: 1.5 },
+            { id: 25, name: "Winter sobre", cost: 0.8 },
+            { id: 26, name: "Milo", cost: 1.2 },
+            { id: 27, name: "Karito", cost: 0.7 },
+            { id: 28, name: "Altomayo 0.80", cost: 0.8 },
+            { id: 29, name: "Altomayo 1.00", cost: 1 },
+            { id: 30, name: "Monterrey", cost: 0.7 },
+            { id: 31, name: "Nescafé", cost: 1.5 },
+            { id: 32, name: "Santa katalina", cost: 1 },
+            { id: 33, name: "Tres ositos", cost: 1.2 },
+            { id: 34, name: "Estrella Cusco", cost: 1.5 },
+            { id: 35, name: "Canela kilo", cost: 0.7 },
+            { id: 36, name: "Aceitunas", cost: 2 },
+            { id: 37, name: "Jamonada", cost: 1.5 },
+            { id: 38, name: "Sello de oro grande", cost: 2.5 },
+            { id: 39, name: "Sello de oro chica", cost: 1.5 },
+            { id: 40, name: "Sello de oro pote", cost: 6 },
+            { id: 41, name: "Danesa pote", cost: 6 },
+            { id: 42, name: "Huevo", cost: 0.5 },
+            { id: 43, name: "Manty pote 90 gr", cost: 2.5 },
+            { id: 44, name: "Manty pote 300 gr", cost: 6 },
+            { id: 45, name: "Leche condensada", cost: 6 },
+            { id: 46, name: "Cocoa Ktohok", cost: 0.8 },
+            { id: 47, name: "Hodock", cost: 2 },
+            { id: 48, name: "Nescafé vaso", cost: 13 },
+            { id: 49, name: "Azucar 1 kg", cost: 3 },
+            { id: 50, name: "azucar 1/2 kg", cost: 1.5 },
+            { id: 51, name: "Ideal cremosita", cost: 4 },
+            { id: 52, name: "Paneton", cost: 10 },
+            { id: 53, name: "Nesquik", cost: 1 }
+        ];
+
+        let inventory = [];
+        let previousInventory = [];
+        let currentDate = new Date();
+
+        // Inicializar app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDate();
+            loadInventory();
+            renderProducts();
+            updateSummary();
+            
+            // Establecer fecha actual en el input
+            document.getElementById('customDate').valueAsDate = new Date();
+        });
+
+        function loadDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = currentDate.toLocaleDateString('es-PE', options);
+            document.getElementById('displayCurrentDate').textContent = currentDate.toLocaleDateString('es-PE', options);
+        }
+
+        function getDateKey() {
+            return currentDate.toDateString();
+        }
+
+        function loadInventory() {
+            const dateKey = getDateKey();
+            const saved = localStorage.getItem('inventoryData_' + dateKey);
+            const previousSaved = localStorage.getItem('previousInventory_' + dateKey);
+            
+            if (saved) {
+                inventory = JSON.parse(saved);
+            } else {
+                // Cargar del día anterior si existe
+                const yesterday = new Date(currentDate);
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayKey = yesterday.toDateString();
+                const yesterdayData = localStorage.getItem('inventoryData_' + yesterdayKey);
+                
+                if (yesterdayData) {
+                    previousInventory = JSON.parse(yesterdayData);
+                }
+                
+                inventory = productsData.map(product => {
+                    const prevItem = previousInventory.find(p => p.id === product.id);
+                    return {
+                        id: product.id,
+                        name: product.name,
+                        cost: product.cost,
+                        previousQty: prevItem ? prevItem.currentQty : 0,
+                        currentQty: 0,
+                        addedStock: 0
+                    };
+                });
+            }
+        }
+
+        function switchTab(tabName) {
+            // Remover active de todos los tabs
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Activar el tab seleccionado
+            if (tabName === 'inventario') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('tab-inventario').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('tab-configuracion').classList.add('active');
+            }
+        }
+
+        function setCustomDate() {
+            const dateInput = document.getElementById('customDate').value;
+            if (dateInput) {
+                currentDate = new Date(dateInput);
+                loadDate();
+                loadInventory();
+                renderProducts();
+                updateSummary();
+                alert('✅ Fecha cambiada a: ' + currentDate.toLocaleDateString('es-PE'));
+            }
+        }
+
+        function renderProducts() {
+            const container = document.getElementById('productsList');
+            container.innerHTML = '';
+
+            inventory.forEach((item, index) => {
+                const sold = item.previousQty - item.currentQty;
+                const soldValue = sold > 0 ? sold * item.cost : 0;
+                
+                const productDiv = document.createElement('div');
+                productDiv.className = 'product-item';
+                productDiv.innerHTML = `
+                    <div class="product-header">
+                        <div class="product-info">
+                            <h3>${item.id}. ${item.name}</h3>
+                            <div class="cost">Costo: S/ ${item.cost.toFixed(2)}</div>
+                            <div class="previous-stock">Stock Anterior: ${item.previousQty} unidades</div>
+                        </div>
+                    </div>
+                    <div class="product-actions">
+                        <div class="input-group">
+                            <label>📊 Stock Actual</label>
+                            <input type="number" 
+                                   id="qty-${index}" 
+                                   value="${item.currentQty}" 
+                                   min="0" 
+                                   onchange="updateQuantity(${index}, this.value)"
+                                   placeholder="0">
+                        </div>
+                        <div class="input-group">
+                            <label>➕ Agregar Stock</label>
+                            <input type="number" 
+                                   id="addQty-${index}" 
+                                   value="0" 
+                                   min="0" 
+                                   class="input-add-stock"
+                                   placeholder="0">
+                        </div>
+                        <button class="btn-add-stock" onclick="addStock(${index})">
+                            ➕ Sumar al Inventario
+                        </button>
+                    </div>
+                    ${sold > 0 ? `<div class="sold-qty">📉 Vendidos: ${sold} (S/ ${soldValue.toFixed(2)})</div>` : ''}
+                `;
+                container.appendChild(productDiv);
+            });
+        }
+
+        function addStock(index) {
+            const addInput = document.getElementById(`addQty-${index}`);
+            const addQty = parseInt(addInput.value) || 0;
+            
+            if (addQty > 0) {
+                inventory[index].currentQty += addQty;
+                inventory[index].addedStock = (inventory[index].addedStock || 0) + addQty;
+                
+                // Actualizar el input de stock actual
+                document.getElementById(`qty-${index}`).value = inventory[index].currentQty;
+                
+                // Limpiar el input de agregar stock
+                addInput.value = '0';
+                
+                // Re-renderizar para actualizar cálculos
+                updateSummary();
+                renderProducts();
+                
+                // Mostrar confirmación breve
+                alert(`✅ Se agregaron ${addQty} unidades de ${inventory[index].name}`);
+            } else {
+                alert('⚠️ Ingresa una cantidad válida mayor a 0');
+            }
+        }
+
+        function updateQuantity(index, value) {
+            const qty = parseInt(value) || 0;
+            inventory[index].currentQty = qty;
+            updateSummary();
+            renderProducts();
+        }
+
+        function updateSummary() {
+            let totalProducts = 0;
+            let totalSales = 0;
+
+            inventory.forEach(item => {
+                totalProducts += item.currentQty;
+                const sold = item.previousQty - item.currentQty;
+                if (sold > 0) {
+                    totalSales += sold * item.cost;
+                }
+            });
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalSales').textContent = `S/ ${totalSales.toFixed(2)}`;
+        }
+
+        function saveInventory() {
+            const dateKey = getDateKey();
+            localStorage.setItem('inventoryData_' + dateKey, JSON.stringify(inventory));
+            localStorage.setItem('previousInventory_' + dateKey, JSON.stringify(inventory));
+            localStorage.setItem('currentDate', currentDate.toISOString());
+            
+            let totalSales = 0;
+            let totalSold = 0;
+            inventory.forEach(item => {
+                const sold = item.previousQty - item.currentQty;
+                if (sold > 0) {
+                    totalSold += sold;
+                    totalSales += sold * item.cost;
+                }
+            });
+
+            document.getElementById('modalTitle').textContent = '✅ Inventario Guardado';
+            document.getElementById('modalText').textContent = `Fecha: ${currentDate.toLocaleDateString('es-PE')}\nEl inventario se ha guardado correctamente.`;
+            document.getElementById('modalStats').innerHTML = `
+                <div class="stat-row">
+                    <span>Total Productos en Stock:</span>
+                    <span>${document.getElementById('totalProducts').textContent}</span>
+                </div>
+                <div class="stat-row">
+                    <span>Productos Vendidos:</span>
+                    <span>${totalSold} unidades</span>
+                </div>
+                <div class="stat-row">
+                    <span>Venta Total del Día:</span>
+                    <span>S/ ${totalSales.toFixed(2)}</span>
+                </div>
+            `;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+
+        function exportToEmail() {
+            let totalSales = 0;
+            let totalSold = 0;
+            let emailBody = 'INVENTARIO DIARIO - TIENDA\n';
+            emailBody += `Fecha: ${currentDate.toLocaleDateString('es-PE')}\n`;
+            emailBody += '========================================\n\n';
+            emailBody += 'PRODUCTOS VENDIDOS:\n';
+            emailBody += '----------------------------------------\n';
+
+            inventory.forEach(item => {
+                const sold = item.previousQty - item.currentQty;
+                if (sold > 0) {
+                    const value = sold * item.cost;
+                    totalSold += sold;
+                    totalSales += value;
+                    emailBody += `${item.id}. ${item.name}\n`;
+                    emailBody += `   Vendidos: ${sold} x S/ ${item.cost.toFixed(2)} = S/ ${value.toFixed(2)}\n`;
+                    emailBody += `   Stock Anterior: ${item.previousQty} | Stock Actual: ${item.currentQty}\n`;
+                    if (item.addedStock > 0) {
+                        emailBody += `   Stock Agregado: +${item.addedStock}\n`;
+                    }
+                    emailBody += '\n';
+                }
+            });
+
+            emailBody += '========================================\n';
+            emailBody += `TOTAL PRODUCTOS VENDIDOS: ${totalSold} unidades\n`;
+            emailBody += `VENTA TOTAL DEL DÍA: S/ ${totalSales.toFixed(2)}\n`;
+            emailBody += '========================================\n\n';
+            emailBody += 'STOCK ACTUAL TOTAL:\n';
+            emailBody += `Total de productos en inventario: ${document.getElementById('totalProducts').textContent}\n`;
+
+            const subject = encodeURIComponent(`Inventario Diario - ${currentDate.toLocaleDateString('es-PE')}`);
+            const body = encodeURIComponent(emailBody);
+            const mailtoLink = `mailto:inggerlynabal@gmail.com?subject=${subject}&body=${body}`;
+
+            window.location.href = mailtoLink;
+        }
+
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
